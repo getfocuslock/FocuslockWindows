@@ -15,6 +15,7 @@ namespace FocusLock.Desktop.Core
     public static class FirebaseCloudClient
     {
         private const string ProjectId = "focuslock-45e6a";
+        private static readonly HttpMethod PatchMethod = new HttpMethod("PATCH");
         private const string ApiKey = "AIzaSyBSJv6bdmS0sgdcicEbtjr-Vi9uXJcgw1c";
         private const string GoogleWebClientId = "835575009638-gk24jl9jc1g9gsc154c8n522mj1digd5.apps.googleusercontent.com";
         private static readonly string FirestoreBase = $"https://firestore.googleapis.com/v1/projects/{ProjectId}/databases/(default)/documents";
@@ -487,7 +488,7 @@ namespace FocusLock.Desktop.Core
                     }
                 }
             };
-            var resp = await AuthedSendAsync(HttpMethod.Patch, $"{FirestoreBase}/coupons/{Uri.EscapeDataString(code)}", doc);
+            var resp = await AuthedSendAsync(PatchMethod, $"{FirestoreBase}/coupons/{Uri.EscapeDataString(code)}", doc);
             return resp.IsSuccessStatusCode ? (true, $"Created coupon {code}") : (false, await resp.Content.ReadAsStringAsync());
         }
 
@@ -514,7 +515,7 @@ namespace FocusLock.Desktop.Core
                     }
                 }
             };
-            var resp = await AuthedSendAsync(HttpMethod.Patch, $"{FirestoreBase}/admin_invites/{Uri.EscapeDataString(code)}", doc);
+            var resp = await AuthedSendAsync(PatchMethod, $"{FirestoreBase}/admin_invites/{Uri.EscapeDataString(code)}", doc);
             return resp.IsSuccessStatusCode ? (true, $"Created 1-time Admin Invite {code} ({credits} credits)") : (false, await resp.Content.ReadAsStringAsync());
         }
 
@@ -527,7 +528,7 @@ namespace FocusLock.Desktop.Core
                 if (!resp.IsSuccessStatusCode) return list;
                 var map = Json.Deserialize<Dictionary<string, object>>(await resp.Content.ReadAsStringAsync());
                 if (map == null || !map.ContainsKey("documents")) return list;
-                var docs = map["documents"] as object[];
+                var docs = map["documents"] as System.Collections.IEnumerable;
                 if (docs == null) return list;
                 foreach (var obj in docs)
                 {
@@ -559,7 +560,7 @@ namespace FocusLock.Desktop.Core
                 if (!resp.IsSuccessStatusCode) return list;
                 var map = Json.Deserialize<Dictionary<string, object>>(await resp.Content.ReadAsStringAsync());
                 if (map == null || !map.ContainsKey("documents")) return list;
-                var docs = map["documents"] as object[];
+                var docs = map["documents"] as System.Collections.IEnumerable;
                 if (docs == null) return list;
                 foreach (var obj in docs)
                 {

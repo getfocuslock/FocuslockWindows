@@ -3,7 +3,7 @@
 ; auto-install of inbuilt Chromium + Firefox extensions across every installed browser!
 
 #define MyAppName "FocusLock"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "FocusLock"
 #define MyAppExeName "FocusLock.exe"
 
@@ -20,7 +20,7 @@ Compression=lzma2/max
 SolidCompression=yes
 MinVersion=6.1sp1
 PrivilegesRequired=admin
-ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
 
 [Files]
