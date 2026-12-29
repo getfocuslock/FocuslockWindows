@@ -1,0 +1,450 @@
+<Window x:Class="FocusLock.Desktop.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FocusLock — Focus &amp; Distraction Shield" Width="960" Height="700" MinWidth="780" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="#0A0B0A"
+        Closing="OnMainWindowClosing">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#1B3414" Offset="0.0"/>
+                <GradientStop Color="#0A0B0A" Offset="0.28"/>
+                <GradientStop Color="#070807" Offset="1.0"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- MAIN NAVIGATION SHELL -->
+        <Grid x:Name="MainShell">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="64"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP BAR: Profile Left | Glowing Sub-Admin Console Button + Golden Shield Right -->
+            <DockPanel Grid.Row="0" Margin="22,12,22,4" LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <Button x:Name="AvatarBtn" Width="38" Height="38" Click="OnOpenSettingsTab" Cursor="Hand" ToolTip="Account &amp; Settings">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="#20252E" BorderBrush="#333A46" BorderThickness="1.5" CornerRadius="999">
+                                    <TextBlock Text="FL" Foreground="#86E25B" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="FocusLock" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock x:Name="TopStatusSubtitle" Text="Shield Active • 0 browsers connected" Foreground="#9EA69E" FontSize="11.5"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+                    <!-- UNBREAKABLE SERVER-VERIFIED GLOWING SUB-ADMIN CONSOLE BUTTON (LEFT OF GOLDEN SHIELD!) -->
+                    <Button x:Name="GlowingAdminConsoleBtn" Visibility="Collapsed" Width="40" Height="40" Margin="0,0,10,0"
+                            Click="OnOpenAdminConsoleClick" Cursor="Hand" ToolTip="Sub-Admin Coupon Studio">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="#132D0F" BorderBrush="#86E25B" BorderThickness="1.8" CornerRadius="999">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#86E25B" BlurRadius="16" ShadowDepth="0" Opacity="0.88"/>
+                                    </Border.Effect>
+                                    <TextBlock Text="ADM" Foreground="#86E25B" FontWeight="ExtraBold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- GOLDEN TOP-RIGHT SHIELD BUTTON -->
+                    <Button x:Name="GoldenShieldBtn" Width="38" Height="38" Click="OnOpenBrowsersAndPermissions" Cursor="Hand" ToolTip="Browser Extensions &amp; Protection">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="#42360A" BorderBrush="#99EAB308" BorderThickness="1.2" CornerRadius="999">
+                                    <TextBlock Text="SHD" Foreground="#FDE047" FontWeight="ExtraBold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- CONTENT BODY -->
+            <Grid Grid.Row="1" Margin="22,6,22,8">
+                <!-- TAB 1: HOME / FOCUS -->
+                <ScrollViewer x:Name="HomeTabView" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="680" HorizontalAlignment="Center" Margin="0,6,0,16">
+                        <!-- Focus Goal Ring Card -->
+                        <Border Background="#141814" BorderBrush="#263024" BorderThickness="1" CornerRadius="24" Padding="24" Margin="0,0,0,14">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Grid Width="190" Height="190" Margin="0,0,0,16">
+                                    <Ellipse Stroke="#232923" StrokeThickness="16"/>
+                                    <Ellipse x:Name="GoalRingStroke" Stroke="#86E25B" StrokeThickness="16" StrokeDashArray="40 60" Opacity="0.92"/>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="TodayFocusBigText" Text="0m" FontSize="36" FontWeight="ExtraBold" TextAlignment="Center"/>
+                                        <TextBlock x:Name="DailyGoalSubText" Text="Focus goal 2h" Foreground="#9EA69E" FontSize="13" TextAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button x:Name="StartFocusMainBtn" Content="Start Focus Session" Style="{StaticResource LimePillBtn}"
+                                        Width="260" Click="OnOpenFocusSetupClick"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Screen Time & Browser Shield Summary -->
+                        <UniformGrid Columns="2" Margin="0,0,0,14">
+                            <Border Background="#161816" BorderBrush="#282B28" BorderThickness="1" CornerRadius="20" Padding="18" Margin="0,0,7,0">
+                                <StackPanel>
+                                    <TextBlock Text="Today's PC Screen Time" Foreground="#9EA69E" FontSize="12.5"/>
+                                    <TextBlock x:Name="HomeScreenTimeText" Text="0m" FontSize="26" FontWeight="Bold" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="HomeBlockedCountText" Text="0 distractions blocked today" Foreground="#86E25B" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#161816" BorderBrush="#282B28" BorderThickness="1" CornerRadius="20" Padding="18" Margin="7,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Inbuilt Browser Shield" Foreground="#9EA69E" FontSize="12.5"/>
+                                    <TextBlock x:Name="HomeBrowserShieldText" Text="Auto-Installed" FontSize="22" FontWeight="Bold" Foreground="#86E25B" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="HomeScheduleStatusText" Text="No schedule active right now" Foreground="#C4CCC4" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Quick Pro / Active Strict Banner -->
+                        <Border x:Name="StrictActiveBanner" Visibility="Collapsed" Background="#28200D" BorderBrush="#88FDE047"
+                                BorderThickness="1" CornerRadius="16" Padding="14" Margin="0,0,0,10">
+                            <TextBlock x:Name="StrictActiveBannerText" Foreground="#FDE68A" FontWeight="Bold" FontSize="13"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- TAB 2: FOCUS SCHEDULES -->
+                <Grid x:Name="SchedulesTabView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Focus Schedules" FontSize="22" FontWeight="Bold"/>
+                            <TextBlock Text="Exact full-screen alarms with locked Timer / Stopwatch / Pomodoro session picker" Foreground="#9EA69E" FontSize="12.5"/>
+                        </StackPanel>
+                        <Button Content="+ Create Schedule" Style="{StaticResource LimePillBtn}" HorizontalAlignment="Right" Click="OnCreateScheduleClick"/>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="SchedulesListPanel"/>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- TAB 3: BLOCKS (App Blocker, Websites, YouTube Study Mode, Short-Form, Timed Strict Lock) -->
+                <TabControl x:Name="BlocksTabView" Visibility="Collapsed" Background="#121512" BorderBrush="#262A26">
+                    <!-- 3A. YouTube Study Mode -->
+                    <TabItem Header="YouTube Study Mode">
+                        <ScrollViewer Padding="16">
+                            <StackPanel MaxWidth="660">
+                                <TextBlock Text="YouTube Study Mode (Browser Extension Enforced)" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Text="Filters distracting YouTube videos, Shorts, and Home feed directly inside Chrome, Edge, Brave, Opera, Vivaldi, and Firefox." Foreground="#9EA69E" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                                <CheckBox x:Name="YtEnableChk" Content="Enable YouTube Study Mode" Margin="0,0,0,8" Click="OnYtSettingsChanged"/>
+                                <CheckBox x:Name="YtAlwaysOnChk" Content="Always On (even outside focus sessions)" Margin="0,0,0,8" Click="OnYtSettingsChanged"/>
+                                <CheckBox x:Name="YtStrictOnlyChk" Content="Strict Study-Only Mode (block videos without academic/study signals)" Margin="0,0,0,8" Click="OnYtSettingsChanged"/>
+                                <CheckBox x:Name="YtBlockHomeChk" Content="Hide YouTube Home &amp; Trending Feed (jump straight to study search)" Margin="0,0,0,14" Click="OnYtSettingsChanged"/>
+
+                                <TextBlock Text="Blocked Distraction Categories" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <WrapPanel Margin="0,0,0,14">
+                                    <CheckBox x:Name="YtCatGaming" Content="Gaming &amp; Esports" Margin="0,0,16,8" Click="OnYtSettingsChanged"/>
+                                    <CheckBox x:Name="YtCatEnt" Content="Comedy, Roasts &amp; Vlogs" Margin="0,0,16,8" Click="OnYtSettingsChanged"/>
+                                    <CheckBox x:Name="YtCatMovies" Content="Movies, Anime &amp; Trailers" Margin="0,0,16,8" Click="OnYtSettingsChanged"/>
+                                    <CheckBox x:Name="YtCatMusic" Content="Music Videos &amp; Songs" Margin="0,0,16,8" Click="OnYtSettingsChanged"/>
+                                    <CheckBox x:Name="YtCatSports" Content="Sports &amp; Cricket" Margin="0,0,16,8" Click="OnYtSettingsChanged"/>
+                                    <CheckBox x:Name="YtCatNews" Content="News &amp; Gossip" Margin="0,0,16,8" Click="OnYtSettingsChanged"/>
+                                </WrapPanel>
+
+                                <TextBlock Text="Allowed Study Channels / Keywords (comma-separated)" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <TextBox x:Name="YtAllowedBox" Background="#1C201C" Foreground="White" BorderBrush="#303630" Padding="10,8" Margin="0,0,0,10"/>
+                                <TextBlock Text="Extra Blocked Keywords (comma-separated)" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <TextBox x:Name="YtBlockedBox" Background="#1C201C" Foreground="White" BorderBrush="#303630" Padding="10,8" Margin="0,0,0,12"/>
+                                <Button Content="Save YouTube Study Rules" Style="{StaticResource LimePillBtn}" HorizontalAlignment="Left" Click="OnSaveYtKeywordsClick"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- 3B. Website Blocker & Browser Study Mode -->
+                    <TabItem Header="Website Blocker">
+                        <ScrollViewer Padding="16">
+                            <StackPanel MaxWidth="660">
+                                <CheckBox x:Name="AdultFilterChk" Content="Adult Site Filter (Hosts + Extension Zero-Bypass)" Margin="0,0,0,8" Click="OnWebTogglesChanged"/>
+                                <CheckBox x:Name="BrowserStudyModeChk" Content="Browser Study Mode (Allow ONLY Study Whitelist Sites during Focus/Schedules)" Margin="0,0,0,14" Click="OnWebTogglesChanged"/>
+
+                                <TextBlock Text="Add Blocked Domain or URL Keyword" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <DockPanel Margin="0,0,0,10">
+                                    <CheckBox x:Name="WebIsKeywordChk" Content="Keyword" VerticalAlignment="Center" DockPanel.Dock="Right" Margin="10,0,0,0"/>
+                                    <Button Content="Add Block" Style="{StaticResource LimePillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnAddWebsiteRuleClick"/>
+                                    <TextBox x:Name="WebPatternBox" Background="#1C201C" Foreground="White" BorderBrush="#303630" Padding="10,8"/>
+                                </DockPanel>
+                                <ListBox x:Name="WebsiteRulesList" Height="150" Background="#161816" Foreground="White" BorderBrush="#282B28" Margin="0,0,0,8"/>
+                                <Button Content="Remove Selected Website" Style="{StaticResource GhostPillBtn}" HorizontalAlignment="Left" Margin="0,0,0,14" Click="OnRemoveWebsiteRuleClick"/>
+
+                                <TextBlock Text="Allowed Browser Study Whitelist Domains (comma-separated)" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <DockPanel>
+                                    <Button Content="Save Whitelist" Style="{StaticResource GhostPillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnSaveStudyWhitelistClick"/>
+                                    <TextBox x:Name="StudyWhitelistBox" Background="#1C201C" Foreground="White" BorderBrush="#303630" Padding="10,8"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- 3C. Windows App Blocker -->
+                    <TabItem Header="App Blocker (.exe)">
+                        <ScrollViewer Padding="16">
+                            <StackPanel MaxWidth="660">
+                                <TextBlock Text="Block Any Desktop App or Game (.exe)" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Button Content="Scan Running Apps" Style="{StaticResource GhostPillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnScanRunningAppsClick"/>
+                                    <Button Content="Add Block Rule" Style="{StaticResource LimePillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnAddAppRuleClick"/>
+                                    <ComboBox x:Name="AppProcessCombo" IsEditable="True" Padding="8,6"/>
+                                </DockPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <CheckBox x:Name="AppAlwaysChk" Content="Block Always" Margin="0,0,16,0"/>
+                                    <CheckBox x:Name="AppFocusChk" Content="Block During Focus" IsChecked="True" Margin="0,0,16,0"/>
+                                    <TextBlock Text="Daily Limit (min):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="AppDailyMinBox" Text="0" Width="56" Background="#1C201C" Foreground="White" BorderBrush="#303630" Padding="6,4"/>
+                                </StackPanel>
+                                <ListBox x:Name="AppRulesList" Height="220" Background="#161816" Foreground="White" BorderBrush="#282B28" Margin="0,0,0,8"/>
+                                <Button Content="Remove Selected App Rule" Style="{StaticResource GhostPillBtn}" HorizontalAlignment="Left" Click="OnRemoveAppRuleClick"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- 3D. Short-Form & Timed Strict Lock -->
+                    <TabItem Header="Shorts &amp; Strict Lock">
+                        <ScrollViewer Padding="16">
+                            <StackPanel MaxWidth="660">
+                                <TextBlock Text="Short-Form Blocker (Auto-Enforced in Every Browser)" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="SfYtShortsChk" Content="Block YouTube Shorts (redirect &amp; hide Shorts shelf)" Margin="0,0,0,8" Click="OnShortFormChanged"/>
+                                <CheckBox x:Name="SfInstaReelsChk" Content="Block Instagram Reels" Margin="0,0,0,8" Click="OnShortFormChanged"/>
+                                <CheckBox x:Name="SfFbReelsChk" Content="Block Facebook Reels" Margin="0,0,0,8" Click="OnShortFormChanged"/>
+                                <CheckBox x:Name="SfTikTokChk" Content="Block TikTok Web" Margin="0,0,0,18" Click="OnShortFormChanged"/>
+
+                                <Border Background="#261F0B" BorderBrush="#66FDE047" BorderThickness="1" CornerRadius="18" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="Timed Strict Lock (Unbreakable Focus)" Foreground="#FDE047" FontSize="16" FontWeight="Bold" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="TimedStrictStatusText" Text="Not active" Foreground="#E5DEC0" FontSize="13" Margin="0,0,0,12"/>
+                                        <WrapPanel>
+                                            <Button Content="Lock 15m" Style="{StaticResource GhostPillBtn}" Margin="0,0,8,8" Click="OnStartTimedStrict15"/>
+                                            <Button Content="Lock 30m" Style="{StaticResource GhostPillBtn}" Margin="0,0,8,8" Click="OnStartTimedStrict30"/>
+                                            <Button Content="Lock 1h" Style="{StaticResource GhostPillBtn}" Margin="0,0,8,8" Click="OnStartTimedStrict60"/>
+                                            <Button Content="Lock 2h" Style="{StaticResource GhostPillBtn}" Margin="0,0,8,8" Click="OnStartTimedStrict120"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+
+                <!-- TAB 4: STATS & SCREEN TIME -->
+                <ScrollViewer x:Name="StatsTabView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="680" HorizontalAlignment="Center">
+                        <TextBlock Text="Today's PC Usage &amp; Focus Sessions" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
+                        <Border Background="#161816" BorderBrush="#282B28" BorderThickness="1" CornerRadius="18" Padding="16" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Top Desktop Apps Used Today" FontWeight="Bold" FontSize="15" Margin="0,0,0,8"/>
+                                <ListBox x:Name="StatsUsageList" Height="180" Background="#121512" Foreground="White" BorderThickness="0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#161816" BorderBrush="#282B28" BorderThickness="1" CornerRadius="18" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Completed Focus Sessions" FontWeight="Bold" FontSize="15" Margin="0,0,0,8"/>
+                                <ListBox x:Name="StatsSessionsList" Height="180" Background="#121512" Foreground="White" BorderThickness="0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- TAB 5: SETTINGS, BROWSER EXTENSIONS & ACCOUNT -->
+                <ScrollViewer x:Name="SettingsTabView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="680" HorizontalAlignment="Center" Margin="0,0,0,16">
+                        <!-- Inbuilt Auto-Install Browser Extensions Card -->
+                        <Border Background="#151A15" BorderBrush="#2B3A27" BorderThickness="1" CornerRadius="20" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Inbuilt Browser Extensions (Auto-Installed on First Startup)" FontSize="16" FontWeight="Bold" Foreground="#86E25B" Margin="0,0,0,4"/>
+                                <TextBlock Text="Powers exact YouTube Study Mode, Website Blocker, Browser Study Mode &amp; Shorts/Reels blocking in every browser." Foreground="#A5ADA5" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <ListBox x:Name="BrowserStatusList" Height="150" Background="#101310" Foreground="White" BorderBrush="#232923" Margin="0,0,0,10"/>
+                                <WrapPanel>
+                                    <Button Content="Auto-Install to All Browsers Now" Style="{StaticResource LimePillBtn}" Margin="0,0,8,8" Click="OnReinstallExtensionsClick"/>
+                                    <Button Content="Open Extensions Folder" Style="{StaticResource GhostPillBtn}" Margin="0,0,8,8" Click="OnOpenExtFolderClick"/>
+                                    <Button Content="Test Closed-App Alarm (10s)" Style="{StaticResource GhostPillBtn}" Margin="0,0,8,8" Click="OnTestAlarm10sClick"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Google Account & Pro Coupon Pass Card -->
+                        <Border Background="#161816" BorderBrush="#282B28" BorderThickness="1" CornerRadius="20" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Google Account &amp; FocusLock Pro" FontSize="16" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="AccountStatusText" Text="Not signed in" Foreground="#C8D0C8" FontSize="13.5" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <Button x:Name="GoogleSignInBtn" Content="Sign in with Google" Style="{StaticResource PrimaryPillBtn}" Margin="0,0,8,0" Click="OnGoogleSignInClick"/>
+                                    <Button x:Name="GoogleSignOutBtn" Content="Sign Out" Style="{StaticResource GhostPillBtn}" Visibility="Collapsed" Click="OnGoogleSignOutClick"/>
+                                </StackPanel>
+                                <TextBlock Text="Redeem Pro Coupon or 1-Time Admin Code" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button Content="Activate Code" Style="{StaticResource LimePillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnRedeemCouponClick"/>
+                                    <TextBox x:Name="RedeemCodeBox" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8"/>
+                                </DockPanel>
+                                <TextBlock x:Name="RedeemStatusText" Foreground="#FCA5A5" FontSize="12.5" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Protection & Goal -->
+                        <Border Background="#161816" BorderBrush="#282B28" BorderThickness="1" CornerRadius="20" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <CheckBox x:Name="UninstallProtChk" Content="Uninstall &amp; Anti-Tamper Protection (Blocks Task Manager / Uninstall dialogs)" Margin="0,0,0,10" Click="OnGeneralSettingsChanged"/>
+                                <DockPanel>
+                                    <TextBlock Text="Daily Focus Goal (minutes):" VerticalAlignment="Center"/>
+                                    <Button Content="Update Goal" Style="{StaticResource GhostPillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnSaveGoalClick"/>
+                                    <TextBox x:Name="DailyGoalBox" Text="120" Width="70" HorizontalAlignment="Right" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="8,6"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- VERSION FOOTER: 7-TAP OWNER CONSOLE ENTRY (UNTAPPABLE FOR NON-OWNER GMAIL!) -->
+                        <TextBlock x:Name="VersionFooterText" Text="Version 1.0.0 (Windows 7–11)" Foreground="#6B706B"
+                                   FontSize="13" TextAlignment="Center" Margin="0,8,0,12" MouseLeftButtonUp="OnVersionFooterClick"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- BOTTOM NAVIGATION BAR -->
+            <Border Grid.Row="2" Background="#101210" BorderBrush="#222622" BorderThickness="0,1,0,0">
+                <UniformGrid Columns="5" Margin="20,8">
+                    <Button x:Name="NavHomeBtn" Content="Focus" Style="{StaticResource LimePillBtn}" Margin="4,0" Click="OnNavHome"/>
+                    <Button x:Name="NavSchedBtn" Content="Schedule" Style="{StaticResource GhostPillBtn}" Margin="4,0" Click="OnNavSchedule"/>
+                    <Button x:Name="NavBlocksBtn" Content="Blocks" Style="{StaticResource GhostPillBtn}" Margin="4,0" Click="OnNavBlocks"/>
+                    <Button x:Name="NavStatsBtn" Content="Stats" Style="{StaticResource GhostPillBtn}" Margin="4,0" Click="OnNavStats"/>
+                    <Button x:Name="NavSettingsBtn" Content="Settings" Style="{StaticResource GhostPillBtn}" Margin="4,0" Click="OnNavSettings"/>
+                </UniformGrid>
+            </Border>
+        </Grid>
+
+        <!-- FULL-SCREEN ACTIVE FOCUS TIMER OVERLAY -->
+        <Grid x:Name="ActiveTimerOverlay" Visibility="Collapsed">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#163510" Offset="0.0"/>
+                    <GradientStop Color="#0A120A" Offset="0.55"/>
+                    <GradientStop Color="#050705" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <StackPanel MaxWidth="460" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+                <TextBlock x:Name="ActiveTimerTagText" Text="Study" Foreground="#86E25B" FontSize="18" FontWeight="Bold" TextAlignment="Center"/>
+                <TextBlock x:Name="ActiveTimerModeText" Text="Timer" Foreground="#B5C0B5" FontSize="14" TextAlignment="Center" Margin="0,4,0,18"/>
+
+                <Grid Width="260" Height="260" Margin="0,0,0,22">
+                    <Ellipse Stroke="#EEFFFFFF" StrokeThickness="3" Fill="#88161A16"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="ActiveTimerDigits" Text="25:00" FontSize="54" FontWeight="Bold" TextAlignment="Center"/>
+                        <TextBlock x:Name="ActivePomoRepBadge" Visibility="Collapsed" Text="Rep 1 of 4" Foreground="#FDE047" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="ActiveStrictLockBar" Visibility="Collapsed" Background="#28200D" BorderBrush="#88FDE047"
+                        BorderThickness="1" CornerRadius="999" Padding="18,12" Margin="0,0,0,12">
+                    <TextBlock x:Name="ActiveStrictLockText" Text="Strict Mode • Cannot quit until timer ends" Foreground="#FDE68A" FontWeight="Bold" TextAlignment="Center"/>
+                </Border>
+
+                <StackPanel x:Name="ActiveNormalControls" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                    <Button x:Name="ActivePauseBtn" Content="Pause" Style="{StaticResource PrimaryPillBtn}" Width="140" Margin="0,0,10,0" Click="OnActivePauseClick"/>
+                    <Button x:Name="ActiveStopBtn" Content="Stop &amp; Save" Style="{StaticResource GhostPillBtn}" Width="140" Click="OnActiveStopClick"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="ActiveSkipBreakBtn" Visibility="Collapsed" Content="Skip Break" Style="{StaticResource LimePillBtn}" Margin="0,0,8,0" Click="OnActiveSkipBreakClick"/>
+                    <Button x:Name="ActiveMuteBtn" Content="Mute Audio" Style="{StaticResource GhostPillBtn}" Click="OnActiveMuteClick"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- MODAL 1: START FOCUS SETUP POPUP (Continue -> Auto-Opens Ultra Focus Settings!) -->
+        <Grid x:Name="FocusSetupModal" Visibility="Collapsed" Background="#CC000000">
+            <Border MaxWidth="460" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#151815" BorderBrush="#2C332C" BorderThickness="1.5" CornerRadius="24" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="Focus Setup" FontSize="22" FontWeight="Bold" Margin="0,0,0,14"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,14">
+                        <Button x:Name="SetupTimerModeBtn" Content="Timer" Style="{StaticResource LimePillBtn}" Margin="0,0,5,0" Click="OnSetupModeTimer"/>
+                        <Button x:Name="SetupStopwatchModeBtn" Content="Stopwatch" Style="{StaticResource GhostPillBtn}" Margin="2,0,2,0" Click="OnSetupModeStopwatch"/>
+                        <Button x:Name="SetupPomoModeBtn" Content="Pomodoro" Style="{StaticResource GhostPillBtn}" Margin="5,0,0,0" Click="OnSetupModePomodoro"/>
+                    </UniformGrid>
+                    <TextBlock Text="Session Label" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="SetupLabelBox" Text="Study" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" Margin="0,0,0,10"/>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock x:Name="SetupDurLabel" Text="Duration (minutes):" VerticalAlignment="Center"/>
+                        <TextBox x:Name="SetupDurBox" Text="45" Width="75" HorizontalAlignment="Right" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="8,6"/>
+                    </DockPanel>
+                    <DockPanel x:Name="SetupPomoExtraRow" Visibility="Collapsed" Margin="0,0,0,10">
+                        <TextBlock Text="Break (min) / Reps:" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBox x:Name="SetupPomoBreakBox" Text="5" Width="54" Margin="0,0,6,0" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="6,6"/>
+                            <TextBox x:Name="SetupPomoRepsBox" Text="4" Width="54" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="6,6"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <TextBlock Text="Ambient Sound:" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="SetupAmbientCombo" Width="170" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <Button Content="Continue" Style="{StaticResource PrimaryPillBtn}" Margin="0,0,0,8" Click="OnSetupContinueToUltraClick"/>
+                    <Button Content="Cancel" Style="{StaticResource GhostPillBtn}" Click="OnCloseModalsClick"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- MODAL 2: SCHEDULE EDITOR POPUP (Save -> Auto-Opens Ultra Focus Settings!) -->
+        <Grid x:Name="ScheduleEditorModal" Visibility="Collapsed" Background="#CC000000">
+            <Border MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#151815" BorderBrush="#2C332C" BorderThickness="1.5" CornerRadius="24" Padding="24">
+                <StackPanel>
+                    <TextBlock x:Name="SchedEditorTitle" Text="Create Focus Schedule" FontSize="21" FontWeight="Bold" Margin="0,0,0,12"/>
+                    <TextBlock Text="Schedule Name" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="SchedNameBox" Text="Deep Study" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" Margin="0,0,0,10"/>
+                    <UniformGrid Columns="2" Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="Start Time (HH:MM 24h)" FontSize="12" Foreground="#9EA69E" Margin="0,0,0,4"/>
+                            <TextBox x:Name="SchedStartBox" Text="09:00" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8"/>
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,0">
+                            <TextBlock Text="End Time (HH:MM 24h)" FontSize="12" Foreground="#9EA69E" Margin="0,0,0,4"/>
+                            <TextBox x:Name="SchedEndBox" Text="11:00" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <CheckBox x:Name="SchedAlarmChk" Content="Full-Screen Alarm Reminder" IsChecked="True" Margin="0,0,0,10"/>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="Alarm Theme:" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="SchedThemeCombo" Width="210" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <TextBlock Text="Alarm Music:" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="SchedMusicCombo" Width="210" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <Button Content="Save" Style="{StaticResource PrimaryPillBtn}" Margin="0,0,0,8" Click="OnSchedSaveToUltraClick"/>
+                    <Button Content="Cancel" Style="{StaticResource GhostPillBtn}" Click="OnCloseModalsClick"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- MODAL 3: ULTRA FOCUS SETTINGS (Auto-Shown After Continue in Focus Setup OR Save in Schedule Editor!) -->
+        <Grid x:Name="UltraFocusModal" Visibility="Collapsed" Background="#D8000000">
+            <Border MaxWidth="460" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#151815" BorderBrush="#66FDE047" BorderThickness="1.5" CornerRadius="24" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="Ultra Focus Settings" FontSize="22" FontWeight="Bold" Foreground="#FDE047" Margin="0,0,0,4"/>
+                    <TextBlock Text="Review your focus shields before locking in." Foreground="#A5ADA5" FontSize="13" Margin="0,0,0,16"/>
+                    <CheckBox x:Name="UltraStrictChk" Content="Strict Mode (Cannot quit until session completes)" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="UltraYtStudyChk" Content="YouTube Study Mode (Block all distracting videos &amp; Shorts)" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="UltraBrowserStudyChk" Content="Browser Study Mode (Whitelist-only study websites)" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="UltraUninstallChk" Content="Uninstall &amp; Anti-Tamper Guard" Margin="0,0,0,18"/>
+                    <Button x:Name="UltraPrimaryActionBtn" Content="Start Focus Now" Style="{StaticResource PrimaryPillBtn}" Margin="0,0,0,8" Click="OnUltraPrimaryActionClick"/>
+                    <Button Content="Back" Style="{StaticResource GhostPillBtn}" Click="OnUltraBackClick"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,110 @@
+<Window x:Class="FocusLock.Desktop.UI.ScheduleAlarmWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" ResizeMode="NoResize" WindowState="Maximized"
+        Topmost="True" ShowInTaskbar="True" Background="#0A0B0A"
+        Closing="OnWindowClosing" PreviewKeyDown="OnWindowPreviewKeyDown">
+    <Grid x:Name="RootBg">
+        <!-- PHASE 1: FULL-SCREEN RINGING ALARM WITH SLIDE-TO-START -->
+        <Grid x:Name="AlarmView" Background="#88050705">
+            <StackPanel MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="28">
+                <TextBlock x:Name="TimeRangeText" Text="10:00 AM - 12:00 PM" FontSize="30" FontWeight="Bold" TextAlignment="Center"/>
+                <TextBlock x:Name="ScheduleNameText" Text="Morning Deep Study" FontSize="19" Foreground="#E5EBE5" TextAlignment="Center" Margin="0,6,0,38"/>
+                <TextBlock x:Name="QuoteText" Text="Keep going, you know you're gonna make it." FontSize="30" FontWeight="Bold"
+                           TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,48"/>
+
+                <Border Background="White" CornerRadius="999" Padding="18,12" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock x:Name="SlideHintText" Text="Slide all the way right to Start session" Foreground="#141814"
+                                   FontWeight="Bold" FontSize="14" TextAlignment="Center" Margin="0,0,0,6"/>
+                        <Slider x:Name="SlideToStartSlider" Minimum="0" Maximum="100" Value="0"
+                                ValueChanged="OnSlideValueChanged" PreviewMouseLeftButtonUp="OnSlideReleased"/>
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="SnoozeSkipBtn" Content="Snooze (5 min)" Style="{StaticResource GhostPillBtn}"
+                        Click="OnSnoozeOrSkipClick" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- PHASE 2: POINT-OF-NO-RETURN PLANNED SESSION MODE PICKER (Timer / Stopwatch / Pomodoro — NO BACK/CLOSE!) -->
+        <Grid x:Name="ModePickerView" Visibility="Collapsed" Background="#F50A0C0A">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Border MaxWidth="520" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
+                        Background="#141714" BorderBrush="#283525" BorderThickness="1.5" CornerRadius="26" Padding="26">
+                    <StackPanel>
+                        <Border Background="#1B2E16" BorderBrush="#5586E25B" BorderThickness="1" CornerRadius="999"
+                                Padding="14,6" HorizontalAlignment="Center" Margin="0,0,0,12">
+                            <TextBlock x:Name="PickerPlannedBadge" Text="Planned: 2h" Foreground="#86E25B" FontWeight="Bold" FontSize="13"/>
+                        </Border>
+                        <TextBlock x:Name="PickerTitleText" Text="Morning Deep Study" FontSize="24" FontWeight="Bold" TextAlignment="Center"/>
+                        <TextBlock Text="Choose Timer, Stopwatch, or Pomodoro to begin" Foreground="#9EA69E" FontSize="13.5" TextAlignment="Center" Margin="0,4,0,14"/>
+
+                        <Border x:Name="StrictBanner" Visibility="Collapsed" Background="#28200D" BorderBrush="#77FDE047"
+                                BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,14">
+                            <TextBlock x:Name="StrictBannerText" Foreground="#FDE68A" FontSize="12.5" TextWrapping="Wrap"
+                                       Text="Strict Mode is ON — you cannot pause or quit until the full planned interval completes."/>
+                        </Border>
+
+                        <!-- 3 Mode Buttons -->
+                        <UniformGrid Columns="3" Margin="0,0,0,16">
+                            <Button x:Name="ModeTimerBtn" Content="Timer" Style="{StaticResource LimePillBtn}" Margin="0,0,6,0" Click="OnSelectTimerMode"/>
+                            <Button x:Name="ModeStopwatchBtn" Content="Stopwatch" Style="{StaticResource GhostPillBtn}" Margin="3,0,3,0" Click="OnSelectStopwatchMode"/>
+                            <Button x:Name="ModePomodoroBtn" Content="Pomodoro" Style="{StaticResource GhostPillBtn}" Margin="6,0,0,0" Click="OnSelectPomodoroMode"/>
+                        </UniformGrid>
+
+                        <!-- TIMER PANEL (Locked >= plannedInterval) -->
+                        <Border x:Name="TimerConfigPanel" Background="#1A1E1A" BorderBrush="#2A302A" BorderThickness="1" CornerRadius="18" Padding="16" Margin="0,0,0,18">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock Text="Timer Duration" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TimerDurValueText" Text="2h" Foreground="#86E25B" FontWeight="Bold" FontSize="18" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TimerMinLockText" Text="Locked minimum: 2h (cannot go lower)" Foreground="#9EA69E" FontSize="12" Margin="0,0,0,10"/>
+                                <Slider x:Name="TimerDurSlider" Minimum="30" Maximum="300" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OnTimerSliderChanged"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- STOPWATCH PANEL -->
+                        <Border x:Name="StopwatchConfigPanel" Visibility="Collapsed" Background="#1A1E1A" BorderBrush="#2A302A" BorderThickness="1" CornerRadius="18" Padding="16" Margin="0,0,0,18">
+                            <StackPanel>
+                                <TextBlock Text="Open-Ended Stopwatch" FontWeight="Bold" FontSize="15" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="StopwatchInfoText" Foreground="#C8D0C8" FontSize="13" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- POMODORO PANEL (Default 25-5 + Dynamically Locked Minimum Reps) -->
+                        <Border x:Name="PomodoroConfigPanel" Visibility="Collapsed" Background="#1A1E1A" BorderBrush="#2A302A" BorderThickness="1" CornerRadius="18" Padding="16" Margin="0,0,0,18">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="Study Length (min)" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="PomoWorkCombo" Width="90" HorizontalAlignment="Right" SelectionChanged="OnPomoLengthChanged"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Break Length (min)" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="PomoBreakCombo" Width="90" HorizontalAlignment="Right" SelectionChanged="OnPomoLengthChanged"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Pomodoro Reps (Locked Minimum)" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock x:Name="PomoMinRepHint" Text="Min 5 reps required" Foreground="#FDE047" FontSize="12"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button x:Name="PomoDecBtn" Content="-" Style="{StaticResource GhostPillBtn}" Width="38" Padding="0,6" Click="OnPomoDecClick"/>
+                                        <TextBlock x:Name="PomoRepsText" Text="5" FontSize="18" FontWeight="Bold" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        <Button x:Name="PomoIncBtn" Content="+" Style="{StaticResource GhostPillBtn}" Width="38" Padding="0,6" Click="OnPomoIncClick"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Background="#121F0E" BorderBrush="#4486E25B" BorderThickness="1" CornerRadius="12" Padding="12">
+                                    <TextBlock x:Name="PomoTotalSummary" Text="Total: 2h 25m (5x25m study + 4x5m breaks)" Foreground="#86E25B" FontWeight="Bold" FontSize="13" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="StartPlannedBtn" Content="Start Focus Session" Style="{StaticResource PrimaryPillBtn}" Click="OnStartPlannedClick"/>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

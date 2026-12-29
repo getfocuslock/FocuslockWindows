@@ -1,0 +1,70 @@
+<Window x:Class="FocusLock.Desktop.UI.AdminConsoleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FocusLock Admin Console" Width="740" Height="620"
+        WindowStartupLocation="CenterOwner" Background="#0A0B0A">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock x:Name="HeaderTitle" Text="FocusLock Owner Console" FontSize="22" FontWeight="Bold"/>
+                <TextBlock x:Name="HeaderSubtitle" Text="Verifying server role..." Foreground="#9EA69E" FontSize="12.5"/>
+            </StackPanel>
+            <Button Content="Refresh" Style="{StaticResource GhostPillBtn}" HorizontalAlignment="Right" Click="OnRefreshClick"/>
+        </DockPanel>
+
+        <Border x:Name="StatusBanner" Grid.Row="1" Visibility="Collapsed" Background="#1D2B19" BorderBrush="#4486E25B"
+                BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,12">
+            <TextBlock x:Name="StatusBannerText" Foreground="#C5F7AD" TextWrapping="Wrap"/>
+        </Border>
+
+        <TabControl x:Name="ConsoleTabs" Grid.Row="2" Background="#141714" BorderBrush="#282B28">
+            <TabItem Header="Create Pro Coupon">
+                <ScrollViewer Padding="16">
+                    <StackPanel MaxWidth="460">
+                        <TextBlock Text="Coupon Code" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button Content="Random" Style="{StaticResource GhostPillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnRandomCouponClick"/>
+                            <TextBox x:Name="CouponCodeBox" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" FontSize="14"/>
+                        </DockPanel>
+                        <TextBlock Text="Validity (Days — 0 for Lifetime)" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="CouponDaysBox" Text="30" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" Margin="0,0,0,12"/>
+                        <TextBlock Text="Note (optional)" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="CouponNoteBox" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" Margin="0,0,0,16"/>
+                        <Button Content="Create Single-Use Coupon" Style="{StaticResource LimePillBtn}" Click="OnCreateCouponClick"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="InvitesTab" Header="1-Time Admin Invites">
+                <ScrollViewer Padding="16">
+                    <StackPanel MaxWidth="460">
+                        <TextBlock Text="Admin Invite Code (Single-Use — Permanently Disabled After 1 Redemption)" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button Content="Random" Style="{StaticResource GhostPillBtn}" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnRandomInviteClick"/>
+                            <TextBox x:Name="InviteCodeBox" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" FontSize="14"/>
+                        </DockPanel>
+                        <TextBlock Text="Initial Coupon Credits" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="InviteCreditsBox" Text="5" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" Margin="0,0,0,12"/>
+                        <TextBlock Text="Note (Partner name)" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="InviteNoteBox" Background="#1F221F" Foreground="White" BorderBrush="#333833" Padding="10,8" Margin="0,0,0,16"/>
+                        <Button Content="Generate 1-Time Admin Invite" Style="{StaticResource LimePillBtn}" Click="OnCreateInviteClick"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Coupons">
+                <ListBox x:Name="CouponsList" Background="#141714" Foreground="White" BorderThickness="0" Padding="8"/>
+            </TabItem>
+
+            <TabItem x:Name="SubAdminsTab" Header="Sub-Admins">
+                <ListBox x:Name="SubAdminsList" Background="#141714" Foreground="White" BorderThickness="0" Padding="8"/>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
