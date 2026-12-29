@@ -1,9 +1,9 @@
-; FocusLock for Windows (Windows 7 SP1 -> Windows 11) Installer
+; FocusLock for Windows Installer
 ; Installs FocusLock.exe, FocusLock.Watchdog.exe Windows Service, and runs silent elevated
 ; auto-install of inbuilt Chromium + Firefox extensions across every installed browser!
 
 #define MyAppName "FocusLock"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "FocusLock"
 #define MyAppExeName "FocusLock.exe"
 
@@ -18,9 +18,7 @@ OutputDir=..\release_out
 OutputBaseFilename=FocusLock-Setup-Win7-11
 Compression=lzma2/max
 SolidCompression=yes
-MinVersion=6.1sp1
 PrivilegesRequired=admin
-ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
 
 [Files]

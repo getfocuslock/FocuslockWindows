@@ -307,7 +307,7 @@
                         </Border>
 
                         <!-- VERSION FOOTER: 7-TAP OWNER CONSOLE ENTRY (UNTAPPABLE FOR NON-OWNER GMAIL!) -->
-                        <TextBlock x:Name="VersionFooterText" Text="Version 1.0.1 (Windows 7–11)" Foreground="#6B706B"
+                        <TextBlock x:Name="VersionFooterText" Text="Version 1.0.2 (Windows 7–11)" Foreground="#6B706B"
                                    FontSize="13" TextAlignment="Center" Margin="0,8,0,12" MouseLeftButtonUp="OnVersionFooterClick"/>
                     </StackPanel>
                 </ScrollViewer>

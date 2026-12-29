@@ -447,7 +447,7 @@ namespace FocusLock.Desktop.UI
 
                 var info = new StackPanel();
                 string flags = (sched.IsStrict ? " • Strict" : "") + (sched.YoutubeStudyMode ? " • YT Study" : "") + (sched.AlarmReminderEnabled ? " • Alarm" : "");
-                info.Children.Add(new TextBlock { Text = sched.Name, FontSize = 16, FontWeight = FontWeight.Bold });
+                info.Children.Add(new TextBlock { Text = sched.Name, FontSize = 16, FontWeight = FontWeights.Bold });
                 info.Children.Add(new TextBlock
                 {
                     Text = $"{ScheduleMath.FormatMinutesOfDay(sched.StartMinutesOfDay)} – {ScheduleMath.FormatMinutesOfDay(sched.EndMinutesOfDay)} ({ScheduleMath.FormatMinutesReadable(ScheduleMath.ScheduledIntervalMinutes(sched))}){flags}",
