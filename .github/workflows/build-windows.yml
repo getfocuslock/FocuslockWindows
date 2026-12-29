@@ -1,20 +1,129 @@
-- name: Publish GitHub Release
-     env:
-       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-     shell: pwsh
-     run: |
-       $tag = "v1.0.2-win"
-       $outDir = "${{ steps.paths.outputs.src_dir }}\release_out"
-       $assets = Get-ChildItem -Path $outDir -File | ForEach-Object { $_.FullName }
-       $prevPref = $ErrorActionPreference
-       $ErrorActionPreference = "Continue"
-       gh release view $tag 2>&1 | Out-Null
-       $exists = ($LASTEXITCODE -eq 0)
-       $ErrorActionPreference = $prevPref
-       if ($exists) {
-         gh release upload $tag @assets --clobber
-       } else {
-         gh release create $tag @assets `
-           --title "FocusLock Windows v1.0.2 (Win 7 SP1 - Win 11)" `
-           --notes "Full Windows port of FocusLock with inbuilt auto-installing browser extensions."
-       }
+name: Build FocusLock Windows Installer (Win 7-11) & Release
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Windows ZIP if pushed as archive
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Filter "FocusLock-Windows-*.zip" | Select-Object -First 1
+          if ($zip) {
+            Write-Host "Extracting $($zip.Name)..."
+            Expand-Archive -Path $zip.FullName -DestinationPath "build_win" -Force
+          }
+
+      - name: Locate Project Root
+        id: paths
+        shell: pwsh
+        run: |
+          if (Test-Path "build_win\FocusLock.Windows.sln") {
+            "src_dir=build_win" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            "src_dir=." | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Setup MSBuild (.NET Framework 4.8 Targeting)
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Pack Inbuilt Chromium CRX3 & Firefox XPI Extensions
+        shell: pwsh
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: v1.0.2-win
+          APP_VERSION: 1.0.2
+        run: |
+          python "${{ steps.paths.outputs.src_dir }}\scripts\pack-extensions.py"
+
+      - name: Build FocusLock.Desktop & FocusLock.Watchdog (.NET 4.8 Release)
+        shell: pwsh
+        run: |
+          $sln = "${{ steps.paths.outputs.src_dir }}\FocusLock.Windows.sln"
+          msbuild $sln /t:Restore /p:Configuration=Release
+          msbuild $sln /t:Build /p:Configuration=Release /p:Platform="Any CPU" /m
+
+      - name: Build Windows Installer via Inno Setup & Portable Win 7-11 ZIP
+        shell: pwsh
+        run: |
+          $src = "${{ steps.paths.outputs.src_dir }}"
+          $outDir = Join-Path $src "release_out"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          $portableStage = Join-Path $src "portable_stage"
+          New-Item -ItemType Directory -Force -Path $portableStage | Out-Null
+          Copy-Item (Join-Path $src "src\FocusLock.Desktop\bin\Release\net48\*") $portableStage -Recurse -Force
+          Copy-Item (Join-Path $src "src\FocusLock.Watchdog\bin\Release\net48\FocusLock.Watchdog.exe") $portableStage -Force
+          Compress-Archive -Path "$portableStage\*" -DestinationPath (Join-Path $outDir "FocusLock-Portable-Win7-11.zip") -Force
+
+          $iss = Join-Path $src "installer\FocusLockSetup.iss"
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            Write-Host "Installing Inno Setup 6 via Chocolatey..."
+            choco install innosetup -y --no-progress
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc $iss
+
+      - name: Generate SHA-256 & update-win.json
+        shell: pwsh
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          $outDir = "${{ steps.paths.outputs.src_dir }}\release_out"
+          $extDir = "${{ steps.paths.outputs.src_dir }}\extensions"
+          $setup = Join-Path $outDir "FocusLock-Setup-Win7-11.exe"
+          Copy-Item (Join-Path $extDir "focuslock-chromium.crx") $outDir -Force
+          Copy-Item (Join-Path $extDir "update-crx.xml") $outDir -Force
+          Copy-Item (Join-Path $extDir "focuslock-firefox.xpi") $outDir -Force
+
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $setup).Length
+          $json = @{
+            version = "1.0.2"
+            sha256 = $hash
+            sizeBytes = $size
+            installerUrl = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/v1.0.2-win/FocusLock-Setup-Win7-11.exe"
+            portableUrl = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/v1.0.2-win/FocusLock-Portable-Win7-11.zip"
+          } | ConvertTo-Json -Depth 4
+          Set-Content -Path (Join-Path $outDir "update-win.json") -Value $json -Encoding UTF8
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "v1.0.2-win"
+          $outDir = "${{ steps.paths.outputs.src_dir }}\release_out"
+          $assets = Get-ChildItem -Path $outDir -File | ForEach-Object { $_.FullName }
+          $prevPref = $ErrorActionPreference
+          $ErrorActionPreference = "Continue"
+          $PSNativeCommandUseErrorActionPreference = $false
+          gh release view $tag 2>&1 | Out-Null
+          $exists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = $prevPref
+          if ($exists) {
+            gh release upload $tag @assets --clobber
+          } else {
+            gh release create $tag @assets `
+              --title "FocusLock Windows v1.0.2 (Win 7 SP1 - Win 11)" `
+              --notes "Full Windows port of FocusLock with inbuilt auto-installing browser extensions."
+          }
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusLock-Windows-Installer
+          path: ${{ steps.paths.outputs.src_dir }}/release_out/*
