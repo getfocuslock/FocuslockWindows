@@ -1,0 +1,20 @@
+- name: Publish GitHub Release
+     env:
+       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+     shell: pwsh
+     run: |
+       $tag = "v1.0.2-win"
+       $outDir = "${{ steps.paths.outputs.src_dir }}\release_out"
+       $assets = Get-ChildItem -Path $outDir -File | ForEach-Object { $_.FullName }
+       $prevPref = $ErrorActionPreference
+       $ErrorActionPreference = "Continue"
+       gh release view $tag 2>&1 | Out-Null
+       $exists = ($LASTEXITCODE -eq 0)
+       $ErrorActionPreference = $prevPref
+       if ($exists) {
+         gh release upload $tag @assets --clobber
+       } else {
+         gh release create $tag @assets `
+           --title "FocusLock Windows v1.0.2 (Win 7 SP1 - Win 11)" `
+           --notes "Full Windows port of FocusLock with inbuilt auto-installing browser extensions."
+       }
